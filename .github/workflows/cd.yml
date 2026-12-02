@@ -51,7 +51,7 @@ jobs:
             artifact: sql-mcp-aarch64-apple-darwin
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ needs.gate.outputs.sha }}
       - uses: dtolnay/rust-toolchain@master
@@ -60,9 +60,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: cd-${{ matrix.os }}
-      - uses: ilammy/setup-nasm@v1
+      # ilammy/setup-nasm@v1 still runs on Node 20; choco avoids that deprecation.
+      - name: Install NASM (Windows)
         if: runner.os == 'Windows'
-      - uses: actions/setup-node@v4
+        run: choco install nasm -y
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -93,7 +95,7 @@ jobs:
           $h = (Get-FileHash "dist/${{ matrix.artifact }}" -Algorithm SHA256).Hash.ToLower()
           $line = "$h  ${{ matrix.artifact }}`n"
           [System.IO.File]::WriteAllText("$pwd/dist/${{ matrix.artifact }}.sha256", $line)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.artifact }}
           path: dist/*
@@ -103,10 +105,10 @@ jobs:
     needs: [gate, build]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ needs.gate.outputs.sha }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: dist
           merge-multiple: true
