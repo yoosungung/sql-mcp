@@ -17,6 +17,9 @@ keywords:
   - SQL generation
   - sql-mcp
 
+# Outreach freshness — skip older / undated hits (topic-radar default 30 if omitted).
+max_age_days: 30
+
 # locale hint for drafts (ko); not a hard schema field
 # tone: KR blogs = technical_peer/accessible; LinkedIn = professional_b2b
 tone: technical peer; concise; Korean-friendly on KR blogs; professional B2B on LinkedIn; no hype
