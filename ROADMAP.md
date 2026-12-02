@@ -71,6 +71,17 @@ D10/D11 조회 Admin API 취소는 유지. D30이 작성 HTTP `/api`. 조회 계
 
 - [x] `/api` 오류 배너 · Columns/Map members · cube Detail · Rename/Delete 규칙
 
+## 남은 일 — KEDA 수평 스케일 (D32)
+
+**앱에 KEDA “scaler API”를 새로 노출할 필요는 없다.** scaler는 ScaledObject trigger(cpu·prometheus·http 등)다. sql-mcp는 **stateless JSON HTTP**라 세션 친화성은 문제 없고, 병목은 주로 **DW 풀·쿼리 I/O**라 CPU-only 스케일은 약하다.
+
+전제: 지금 `deploy/k8s/base/`의 semantic `emptyDir` + 로컬 libSQL 파일은 **replicas>1에서 공유·락 불가**. 멀티 레플리카 전에 시맨틱 스토어를 공유 가능 형태로 옮기거나 쓰기 경로를 단일화한다. `SQL_MCP_POOL_MAX`(5..=64)는 인스턴스당이므로 레플리카×풀이 DW `max_connections`를 넘지 않게 잡는다.
+
+- [ ] 멀티 레플리카용 시맨틱 저장(공유 볼륨 또는 외부 DB) · `emptyDir` 단일 레플리카 전제 문서화
+- [ ] KEDA `ScaledObject` (Ingress/프록시 RPS 또는 클러스터 Prometheus HTTP 메트릭). 앱 커스텀 scaler 엔드포인트 비채택
+- [ ] (선택) `/metrics` — in-flight `execute_sql`·풀 대기 게이지. 넣으면 Prometheus trigger로 전환 가능
+- [ ] 스케일 시 `pool_max`×replicas ≤ DW 연결 상한 런북(`deploy/SETUP.md`)
+
 ## 구현 시 작업 규칙
 
 1. 계획 → 이 파일 · 계약 → `ARCHITECTURE.md` · 등록 스키마 → `semantic/` · 서버 내부 → `server/DESIGN.md` · BIRD agent/eval → `client/ROADMAP.md`
