@@ -3,6 +3,7 @@ listen = "127.0.0.1:8080"
 max_rows = 1000
 sample_limit = 20
 timeout_ms = 30000
+# pool_max = 5          # postgres/mysql/oracle 풀 크기 (5..=64). env: SQL_MCP_POOL_MAX
 
 [[targets]]
 id = "dw"

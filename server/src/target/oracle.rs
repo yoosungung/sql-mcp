@@ -22,7 +22,7 @@ pub struct OracleTarget {
 }
 
 impl OracleTarget {
-    pub async fn connect(info: TargetInfo, url: &str) -> Result<Self, AppError> {
+    pub async fn connect(info: TargetInfo, url: &str, pool_max: u32) -> Result<Self, AppError> {
         let parsed = parse_oracle_dsn(url)?;
         let pool = task::spawn_blocking(move || {
             let cfg = PoolConfig::default()
@@ -30,7 +30,7 @@ impl OracleTarget {
                 .set_connect_string(&parsed.connect_string)
                 .map_err(|e| ora_err(e))?
                 .set_min_connections(0)
-                .set_max_connections(5);
+                .set_max_connections(pool_max as usize);
             oracledb::create_pool(cfg).map_err(|e| ora_err(e))
         })
         .await

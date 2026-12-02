@@ -8,6 +8,7 @@ data:
     max_rows = 1000
     sample_limit = 20
     timeout_ms = 30000
+    # pool_max = 5  # 5..=64; override with SQL_MCP_POOL_MAX
 
     [[targets]]
     id = "dw"

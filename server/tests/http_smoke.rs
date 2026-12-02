@@ -21,6 +21,7 @@ async fn spawn_server_with(targets: TargetRegistry) -> (String, tokio::task::Joi
         max_rows: 100,
         sample_limit: 10,
         timeout_ms: 5_000,
+        pool_max: 5,
         targets: vec![],
     };
     let cfg_arc = Arc::new(cfg);
@@ -361,6 +362,7 @@ async fn ui_route_serves_index_and_asset() {
         max_rows: 100,
         sample_limit: 10,
         timeout_ms: 5_000,
+        pool_max: 5,
         targets: vec![],
     };
     let cfg_arc = Arc::new(cfg);

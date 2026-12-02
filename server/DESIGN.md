@@ -87,6 +87,7 @@ Cube.js `*Query` 어댑터와 같은 역할: **생성기 쪽 방언**, 자유 SQ
 | `SQL_MCP_LISTEN` | 바인드 주소(기본 `127.0.0.1:8080`, HTTP 모드) |
 | `SQL_MCP_TRANSPORT` | `stdio`면 stdio 모드(`--stdio`와 동일). 미설정·기타는 HTTP |
 | `SQL_MCP_MAX_ROWS` / `SQL_MCP_SAMPLE_LIMIT` / `SQL_MCP_TIMEOUT_MS` | 상한 및 쿼리 타임아웃 |
+| `SQL_MCP_POOL_MAX` | 타깃별 DW 풀 크기(postgres/mysql/oracle). TOML `pool_max`와 동일. 기본·하한 5, 상한 64 |
 | `SQL_MCP_GRAIN_GUARD` | 쉼표로 구분한 cube `target`. 그 타깃만 D29 팬아웃·캐즘 거절. 미설정이면 꺼짐 |
 | `SQL_MCP_DEFAULT_ROLE` | `caller_role` 미지정 시 기본 적용할 역할 |
 | `SQL_MCP_EMBEDDING_URL` / `SQL_MCP_EMBEDDING_API_KEY` | 둘 다 있으면 기동 시 URL 호스트에 TCP 연결을 시도한다. 성공하면 임베딩·vector/hybrid. 미설정이거나 연결 실패면 keyword(BM25)만(D14) |

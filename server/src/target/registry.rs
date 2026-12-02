@@ -37,7 +37,7 @@ impl TargetRegistry {
                 description: t.description.clone(),
                 engine: t.engine.clone(),
             };
-            let client = build_target(t, info.clone()).await?;
+            let client = build_target(t, info.clone(), cfg.pool_max).await?;
             targets.insert(t.id.clone(), client);
             infos.push(info);
         }
@@ -80,17 +80,21 @@ impl TargetRegistry {
     }
 }
 
-async fn build_target(cfg: &TargetConfig, info: TargetInfo) -> Result<Arc<dyn TargetDb>, AppError> {
+async fn build_target(
+    cfg: &TargetConfig,
+    info: TargetInfo,
+    pool_max: u32,
+) -> Result<Arc<dyn TargetDb>, AppError> {
     let url = std::env::var(&cfg.url_env).map_err(|_| {
         AppError::Validation(format!("missing env {} for target {}", cfg.url_env, cfg.id))
     })?;
     match cfg.engine.as_str() {
         "postgres" => {
-            let pg = PostgresTarget::connect(info, &url).await?;
+            let pg = PostgresTarget::connect(info, &url, pool_max).await?;
             Ok(Arc::new(pg))
         }
         "mysql" => {
-            let mysql = MysqlTarget::connect(info, &url).await?;
+            let mysql = MysqlTarget::connect(info, &url, pool_max).await?;
             Ok(Arc::new(mysql))
         }
         "sqlite" => {
@@ -98,7 +102,7 @@ async fn build_target(cfg: &TargetConfig, info: TargetInfo) -> Result<Arc<dyn Ta
             Ok(Arc::new(sqlite))
         }
         "oracle" => {
-            let oracle = OracleTarget::connect(info, &url).await?;
+            let oracle = OracleTarget::connect(info, &url, pool_max).await?;
             Ok(Arc::new(oracle))
         }
         other => Err(AppError::Validation(format!(

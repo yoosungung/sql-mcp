@@ -7,6 +7,11 @@ use serde::Deserialize;
 
 use crate::error::AppError;
 
+/// Per-target DW pool size floor (also the default).
+pub const POOL_MAX_MIN: u32 = 5;
+/// Per-instance hard cap — keeps a mis-set env from exhausting PG/MySQL/Oracle.
+pub const POOL_MAX_CAP: u32 = 64;
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct Config {
     #[serde(default = "default_listen")]
@@ -17,6 +22,9 @@ pub struct Config {
     pub sample_limit: usize,
     #[serde(default = "default_timeout_ms")]
     pub timeout_ms: u64,
+    /// Max connections per pooled target (postgres/mysql/oracle). Default/floor 5, cap 64.
+    #[serde(default = "default_pool_max")]
+    pub pool_max: u32,
     #[serde(default)]
     pub targets: Vec<TargetConfig>,
 }
@@ -43,6 +51,20 @@ fn default_sample_limit() -> usize {
 }
 fn default_timeout_ms() -> u64 {
     30_000
+}
+fn default_pool_max() -> u32 {
+    POOL_MAX_MIN
+}
+
+/// Validates `pool_max` is in `[POOL_MAX_MIN, POOL_MAX_CAP]`.
+pub fn parse_pool_max(v: u32) -> Result<u32, AppError> {
+    if (POOL_MAX_MIN..=POOL_MAX_CAP).contains(&v) {
+        Ok(v)
+    } else {
+        Err(AppError::Validation(format!(
+            "pool_max must be {POOL_MAX_MIN}..={POOL_MAX_CAP}, got {v}"
+        )))
+    }
 }
 
 impl Config {
@@ -74,6 +96,12 @@ impl Config {
                 .parse()
                 .map_err(|e| AppError::Validation(format!("SQL_MCP_TIMEOUT_MS: {e}")))?;
         }
+        if let Ok(v) = env::var("SQL_MCP_POOL_MAX") {
+            cfg.pool_max = v
+                .parse()
+                .map_err(|e| AppError::Validation(format!("SQL_MCP_POOL_MAX: {e}")))?;
+        }
+        cfg.pool_max = parse_pool_max(cfg.pool_max)?;
         Ok(cfg)
     }
 
@@ -213,5 +241,42 @@ url_env = "SQL_MCP_TARGET_DW_URL"
         let cfg = Config::load(&path).unwrap();
         assert_eq!(cfg.targets[0].id, "dw");
         assert_eq!(cfg.targets[0].description, "legacy display");
+    }
+
+    #[test]
+    fn pool_max_defaults_to_five() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("cfg.toml");
+        fs::write(&path, "listen = \"127.0.0.1:0\"\n").unwrap();
+        let cfg = Config::load(&path).unwrap();
+        assert_eq!(cfg.pool_max, 5);
+    }
+
+    #[test]
+    fn pool_max_toml_accepted_in_range() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("cfg.toml");
+        fs::write(&path, "pool_max = 16\n").unwrap();
+        let cfg = Config::load(&path).unwrap();
+        assert_eq!(cfg.pool_max, 16);
+    }
+
+    #[test]
+    fn pool_max_rejects_below_floor_and_above_cap() {
+        assert!(parse_pool_max(4).is_err());
+        assert!(parse_pool_max(65).is_err());
+        assert_eq!(parse_pool_max(5).unwrap(), 5);
+        assert_eq!(parse_pool_max(64).unwrap(), 64);
+
+        let dir = tempdir().unwrap();
+        let low = dir.path().join("low.toml");
+        fs::write(&low, "pool_max = 4\n").unwrap();
+        let err = Config::load(&low).unwrap_err().to_string();
+        assert!(err.contains("pool_max"), "{err}");
+
+        let high = dir.path().join("high.toml");
+        fs::write(&high, "pool_max = 65\n").unwrap();
+        let err = Config::load(&high).unwrap_err().to_string();
+        assert!(err.contains("pool_max"), "{err}");
     }
 }

@@ -16,9 +16,9 @@ pub struct PostgresTarget {
 }
 
 impl PostgresTarget {
-    pub async fn connect(info: TargetInfo, url: &str) -> Result<Self, AppError> {
+    pub async fn connect(info: TargetInfo, url: &str, pool_max: u32) -> Result<Self, AppError> {
         let pool = PgPoolOptions::new()
-            .max_connections(5)
+            .max_connections(pool_max)
             .connect(url)
             .await
             .map_err(|e| AppError::Connection(e.into()))?;
