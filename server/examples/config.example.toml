@@ -4,6 +4,8 @@ max_rows = 1000
 sample_limit = 20
 timeout_ms = 30000
 # pool_max = 5          # postgres/mysql/oracle 풀 크기 (5..=64). env: SQL_MCP_POOL_MAX
+# allowed_hosts = ["sql-mcp.example.com"]  # MCP Host allowlist extras (loopback 기본 유지).
+#                                          # port 없으면 listen port 자동 부가. env: SQL_MCP_ALLOWED_HOSTS
 
 [[targets]]
 id = "dw"

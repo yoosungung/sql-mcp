@@ -45,6 +45,8 @@ export SQL_MCP_TARGET_DW_URL='postgres://USER:PASS@HOST:5432/DB'
 
 `~/bin/sql-mcp` with no args serves HTTP. MCP endpoint: `POST http://127.0.0.1:8080/mcp`. Authoring API: `/api`. Health: `GET /health`.
 
+For remote/k8s Host headers, keep the loopback default and add extras via `SQL_MCP_ALLOWED_HOSTS=host1,host2` or `allowed_hosts = [...]` in `config.toml` (portless entries get the listen port).
+
 If startup fails, stderr prints `sql-mcp: …` plus the config path, database path, and a hint.
 
 ## Container

@@ -17,6 +17,8 @@ ENVIRONMENT (common):
   SQL_MCP_SEMANTIC_PATH    libSQL semantic DB path (default: ./data/semantic.db)
   SQL_MCP_LISTEN           HTTP bind address (default from config, else 127.0.0.1:8080)
   SQL_MCP_TRANSPORT        stdio | http (default: http unless --stdio)
+  SQL_MCP_ALLOWED_HOSTS    Extra MCP Host allowlist (comma-separated; loopback kept).
+                           Same as config.toml allowed_hosts; portless entries get listen port
   Target DSN env vars      Named by each [[targets]].url_env in config.toml
 
 On failure, stderr shows the path/env that failed and a short hint. Full setup: README.md
@@ -70,6 +72,7 @@ mod tests {
         assert!(HELP.contains("--stdio"));
         assert!(HELP.contains("SQL_MCP_CONFIG"));
         assert!(HELP.contains("SQL_MCP_SEMANTIC_PATH"));
+        assert!(HELP.contains("SQL_MCP_ALLOWED_HOSTS"));
     }
 
     #[test]

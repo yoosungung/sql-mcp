@@ -12,6 +12,13 @@ async fn spawn_server() -> (String, tokio::task::JoinHandle<()>) {
 }
 
 async fn spawn_server_with(targets: TargetRegistry) -> (String, tokio::task::JoinHandle<()>) {
+    spawn_server_with_hosts(targets, vec![]).await
+}
+
+async fn spawn_server_with_hosts(
+    targets: TargetRegistry,
+    allowed_hosts: Vec<String>,
+) -> (String, tokio::task::JoinHandle<()>) {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
 
@@ -22,6 +29,7 @@ async fn spawn_server_with(targets: TargetRegistry) -> (String, tokio::task::Joi
         sample_limit: 10,
         timeout_ms: 5_000,
         pool_max: 5,
+        allowed_hosts,
         targets: vec![],
     };
     let cfg_arc = Arc::new(cfg);
@@ -81,6 +89,50 @@ async fn health_endpoint_ok() {
     assert_eq!(resp.status().as_u16(), 200);
     let body: serde_json::Value = resp.json().await.unwrap();
     assert_eq!(body["ok"], true);
+    handle.abort();
+}
+
+#[tokio::test]
+async fn mcp_host_allowlist_accepts_configured_and_rejects_others() {
+    let (url, handle) =
+        spawn_server_with_hosts(TargetRegistry::empty(), vec!["sql-mcp.example.com".into()]).await;
+    let client = reqwest::Client::new();
+    let body = json!({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2026-07-28",
+            "capabilities": {},
+            "clientInfo": {"name": "smoke", "version": "0.0.1"}
+        }
+    });
+
+    let allowed = client
+        .post(&url)
+        .header("Content-Type", "application/json")
+        .header("Accept", "application/json, text/event-stream")
+        .header("Host", "sql-mcp.example.com")
+        .json(&body)
+        .send()
+        .await
+        .expect("allowed host");
+    assert_ne!(
+        allowed.status().as_u16(),
+        403,
+        "configured host must pass Host allowlist"
+    );
+
+    let denied = client
+        .post(&url)
+        .header("Content-Type", "application/json")
+        .header("Accept", "application/json, text/event-stream")
+        .header("Host", "evil.example.com")
+        .json(&body)
+        .send()
+        .await
+        .expect("denied host");
+    assert_eq!(denied.status().as_u16(), 403);
     handle.abort();
 }
 
@@ -363,6 +415,7 @@ async fn ui_route_serves_index_and_asset() {
         sample_limit: 10,
         timeout_ms: 5_000,
         pool_max: 5,
+        allowed_hosts: vec![],
         targets: vec![],
     };
     let cfg_arc = Arc::new(cfg);

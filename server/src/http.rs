@@ -63,12 +63,7 @@ pub async fn serve_listener(
             .with_json_response(true)
             .with_sse_keep_alive(None)
             .with_cancellation_token(ct.child_token())
-            .with_allowed_hosts(vec![
-                "127.0.0.1".into(),
-                "localhost".into(),
-                format!("127.0.0.1:{}", addr.port()),
-                format!("localhost:{}", addr.port()),
-            ]),
+            .with_allowed_hosts(cfg.mcp_allowed_hosts(addr.port())),
     );
 
     let api = api::router(ApiState {

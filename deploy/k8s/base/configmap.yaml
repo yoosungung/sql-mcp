@@ -9,6 +9,7 @@ data:
     sample_limit = 20
     timeout_ms = 30000
     # pool_max = 5  # 5..=64; override with SQL_MCP_POOL_MAX
+    # allowed_hosts = ["sql-mcp.example.com"]  # or SQL_MCP_ALLOWED_HOSTS=host1,host2
 
     [[targets]]
     id = "dw"

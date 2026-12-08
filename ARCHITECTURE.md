@@ -194,6 +194,7 @@ HTTP /mcp  ▶ rmcp 조회 tools
 |-------------|------|
 | `SQL_MCP_SEMANTIC_PATH` | 임베디드 시맨틱 DB 파일 경로 |
 | 타깃 연결 목록 | 설정 파일/환경(이름·URL/시크릿) — **복수** |
+| `SQL_MCP_ALLOWED_HOSTS` / TOML `allowed_hosts` | MCP HTTP Host allowlist **추가**(기본 loopback 유지). port 없으면 listen port 자동 부가 |
 | `SQL_MCP_MAX_ROWS` | `execute_sql` 행 상한 |
 | `SQL_MCP_SAMPLE_LIMIT` | 샘플 기본 개수 |
 | `SQL_MCP_TIMEOUT_MS` | 타깃 쿼리 타임아웃 |

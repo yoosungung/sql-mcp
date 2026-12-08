@@ -25,6 +25,11 @@ pub struct Config {
     /// Max connections per pooled target (postgres/mysql/oracle). Default/floor 5, cap 64.
     #[serde(default = "default_pool_max")]
     pub pool_max: u32,
+    /// Extra Host allowlist entries for MCP Streamable HTTP (remote/k8s).
+    /// Always merged on top of loopback defaults. Portless entries also get `host:{listen_port}`.
+    /// Env: `SQL_MCP_ALLOWED_HOSTS` (comma-separated) appends to this list.
+    #[serde(default)]
+    pub allowed_hosts: Vec<String>,
     #[serde(default)]
     pub targets: Vec<TargetConfig>,
 }
@@ -101,12 +106,20 @@ impl Config {
                 .parse()
                 .map_err(|e| AppError::Validation(format!("SQL_MCP_POOL_MAX: {e}")))?;
         }
+        if let Ok(v) = env::var("SQL_MCP_ALLOWED_HOSTS") {
+            merge_allowed_hosts_csv(&mut cfg.allowed_hosts, &v);
+        }
         cfg.pool_max = parse_pool_max(cfg.pool_max)?;
         Ok(cfg)
     }
 
     pub fn timeout(&self) -> Duration {
         Duration::from_millis(self.timeout_ms)
+    }
+
+    /// MCP Streamable HTTP Host allowlist: loopback defaults plus configured extras.
+    pub fn mcp_allowed_hosts(&self, listen_port: u16) -> Vec<String> {
+        resolve_allowed_hosts(&self.allowed_hosts, listen_port)
     }
 
     pub fn default_role(&self) -> Option<String> {
@@ -127,6 +140,56 @@ impl Config {
             .map(PathBuf::from)
             .unwrap_or_else(|_| PathBuf::from("./server/examples/config.example.toml"))
     }
+}
+
+/// Append comma-separated host entries (trim, skip empty, case-insensitive dedupe).
+pub fn merge_allowed_hosts_csv(into: &mut Vec<String>, csv: &str) {
+    for part in csv.split(',') {
+        let part = part.trim();
+        if part.is_empty() {
+            continue;
+        }
+        if !into.iter().any(|h| h.eq_ignore_ascii_case(part)) {
+            into.push(part.to_string());
+        }
+    }
+}
+
+/// Whether `host` already includes an explicit port (`host:port` or `[ipv6]:port`).
+fn authority_has_explicit_port(host: &str) -> bool {
+    let host = host.trim();
+    if let Some(end) = host.find(']') {
+        // IPv6 with brackets: [::1]:8080
+        return host[end + 1..].starts_with(':');
+    }
+    // hostname / IPv4: a single colon means host:port (bare IPv6 has many colons)
+    host.matches(':').count() == 1
+}
+
+/// Loopback defaults + extras. Portless extras also get `host:{listen_port}`.
+pub fn resolve_allowed_hosts(extra: &[String], listen_port: u16) -> Vec<String> {
+    let mut out = vec![
+        "127.0.0.1".into(),
+        "localhost".into(),
+        format!("127.0.0.1:{listen_port}"),
+        format!("localhost:{listen_port}"),
+    ];
+    for raw in extra {
+        let host = raw.trim();
+        if host.is_empty() {
+            continue;
+        }
+        if !out.iter().any(|h| h.eq_ignore_ascii_case(host)) {
+            out.push(host.to_string());
+        }
+        if !authority_has_explicit_port(host) {
+            let with_port = format!("{host}:{listen_port}");
+            if !out.iter().any(|h| h.eq_ignore_ascii_case(&with_port)) {
+                out.push(with_port);
+            }
+        }
+    }
+    out
 }
 
 /// D29: comma-separated cube `target` ids. Unset or empty keeps fan-out/chasm checks off.
@@ -278,5 +341,61 @@ url_env = "SQL_MCP_TARGET_DW_URL"
         fs::write(&high, "pool_max = 65\n").unwrap();
         let err = Config::load(&high).unwrap_err().to_string();
         assert!(err.contains("pool_max"), "{err}");
+    }
+
+    #[test]
+    fn resolve_allowed_hosts_keeps_loopback_only_by_default() {
+        let hosts = resolve_allowed_hosts(&[], 8080);
+        assert!(hosts.iter().any(|h| h == "127.0.0.1"));
+        assert!(hosts.iter().any(|h| h == "localhost"));
+        assert!(hosts.iter().any(|h| h == "127.0.0.1:8080"));
+        assert!(hosts.iter().any(|h| h == "localhost:8080"));
+        assert!(!hosts.iter().any(|h| h.contains("example.com")));
+    }
+
+    #[test]
+    fn resolve_allowed_hosts_appends_listen_port_when_missing() {
+        let hosts = resolve_allowed_hosts(
+            &["sql-mcp.example.com".into(), "api.example.com:443".into()],
+            8080,
+        );
+        assert!(hosts.iter().any(|h| h == "sql-mcp.example.com"));
+        assert!(hosts.iter().any(|h| h == "sql-mcp.example.com:8080"));
+        assert!(hosts.iter().any(|h| h == "api.example.com:443"));
+        assert!(!hosts.iter().any(|h| h == "api.example.com:8080"));
+        // loopback still present
+        assert!(hosts.iter().any(|h| h == "localhost:8080"));
+    }
+
+    #[test]
+    fn merge_allowed_hosts_csv_dedupes_case_insensitively() {
+        let mut hosts = vec!["Host1".into()];
+        merge_allowed_hosts_csv(&mut hosts, " host1 , host2 ,, ");
+        assert_eq!(hosts, vec!["Host1".to_string(), "host2".to_string()]);
+    }
+
+    #[test]
+    fn allowed_hosts_toml_loads() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("cfg.toml");
+        fs::write(
+            &path,
+            r#"
+listen = "0.0.0.0:8080"
+allowed_hosts = ["sql-mcp.svc", "ingress.example.com:443"]
+"#,
+        )
+        .unwrap();
+        let cfg = Config::load(&path).unwrap();
+        assert_eq!(
+            cfg.allowed_hosts,
+            vec![
+                "sql-mcp.svc".to_string(),
+                "ingress.example.com:443".to_string()
+            ]
+        );
+        let resolved = cfg.mcp_allowed_hosts(8080);
+        assert!(resolved.iter().any(|h| h == "sql-mcp.svc:8080"));
+        assert!(resolved.iter().any(|h| h == "ingress.example.com:443"));
     }
 }

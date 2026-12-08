@@ -777,6 +777,7 @@ mod tests {
             sample_limit: 10,
             timeout_ms: 1000,
             pool_max: 5,
+            allowed_hosts: vec![],
             targets: vec![],
         };
         let mcp = SqlMcp::new(store, targets, cfg);
@@ -799,6 +800,7 @@ mod tests {
             sample_limit: 10,
             timeout_ms: 1000,
             pool_max: 5,
+            allowed_hosts: vec![],
             targets: vec![],
         };
         let targets = TargetRegistry::from_config(&cfg).await.unwrap();
@@ -901,6 +903,7 @@ mod tests {
             sample_limit: 10,
             timeout_ms: 1000,
             pool_max: 5,
+            allowed_hosts: vec![],
             targets: vec![],
         };
         let mcp = SqlMcp::new(store, targets, cfg);
@@ -946,6 +949,7 @@ mod tests {
             sample_limit: 10,
             timeout_ms: 1000,
             pool_max: 5,
+            allowed_hosts: vec![],
             targets: vec![],
         };
         let mcp = SqlMcp::new(store, TargetRegistry::empty(), cfg);
@@ -976,6 +980,7 @@ mod tests {
             sample_limit: 10,
             timeout_ms: 1000,
             pool_max: 5,
+            allowed_hosts: vec![],
             targets: vec![],
         };
         let mcp = SqlMcp::new(store, TargetRegistry::empty(), cfg);
@@ -1127,6 +1132,7 @@ mod tests {
             sample_limit: 10,
             timeout_ms: 1000,
             pool_max: 5,
+            allowed_hosts: vec![],
             targets: vec![],
         };
         let mcp = SqlMcp::new(store, targets, cfg);
@@ -1171,6 +1177,7 @@ mod tests {
             sample_limit: 10,
             timeout_ms: 1000,
             pool_max: 5,
+            allowed_hosts: vec![],
             targets: vec![],
         };
         let mcp = SqlMcp::new(store, targets, cfg);
@@ -1217,6 +1224,7 @@ mod tests {
             sample_limit: 10,
             timeout_ms: 1000,
             pool_max: 5,
+            allowed_hosts: vec![],
             targets: vec![],
         };
         let boom = Arc::new(CountingBoomTarget {

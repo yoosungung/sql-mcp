@@ -60,6 +60,16 @@ docker run --rm -p 8080:8080 \
 베이스 매니페스트: [`k8s/base/`](k8s/base/).  
 시크릿/DSN은 오버레이에서 주입한다(베이스에 비밀번호를 넣지 않는다).
 
+원격/Ingress Host로 MCP를 받을 때는 loopback 기본 allowlist에 호스트를 **추가**한다.
+
+```text
+# config.toml
+allowed_hosts = ["sql-mcp.example.com"]
+
+# 또는 env (port 없으면 listen port 자동 부가)
+export SQL_MCP_ALLOWED_HOSTS=sql-mcp.example.com,sql-mcp.svc.cluster.local
+```
+
 ```text
 kubectl apply -k deploy/k8s/base
 ```

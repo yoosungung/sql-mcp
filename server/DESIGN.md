@@ -86,6 +86,7 @@ Cube.js `*Query` 어댑터와 같은 역할: **생성기 쪽 방언**, 자유 SQ
 | `SQL_MCP_CONFIG` | TOML 설정 경로 |
 | `SQL_MCP_LISTEN` | 바인드 주소(기본 `127.0.0.1:8080`, HTTP 모드) |
 | `SQL_MCP_TRANSPORT` | `stdio`면 stdio 모드(`--stdio`와 동일). 미설정·기타는 HTTP |
+| `SQL_MCP_ALLOWED_HOSTS` | MCP Streamable HTTP Host allowlist **추가** 항목(쉼표 구분). TOML `allowed_hosts`와 동일. 기본은 loopback만; port 없는 항목은 listen port 자동 부가 |
 | `SQL_MCP_MAX_ROWS` / `SQL_MCP_SAMPLE_LIMIT` / `SQL_MCP_TIMEOUT_MS` | 상한 및 쿼리 타임아웃 |
 | `SQL_MCP_POOL_MAX` | 타깃별 DW 풀 크기(postgres/mysql/oracle). TOML `pool_max`와 동일. 기본·하한 5, 상한 64 |
 | `SQL_MCP_GRAIN_GUARD` | 쉼표로 구분한 cube `target`. 그 타깃만 D29 팬아웃·캐즘 거절. 미설정이면 꺼짐 |

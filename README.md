@@ -93,6 +93,8 @@ docker run --rm -p 8080:8080 \
 
 HTTP MCP: `POST http://127.0.0.1:8080/mcp` · authoring API: `/api` · health: `GET /health`.
 
+For remote/k8s Host headers, keep the loopback default and add extras via `SQL_MCP_ALLOWED_HOSTS=host1,host2` or `allowed_hosts = [...]` in `config.toml` (portless entries get the listen port).
+
 ## 2. Connect an agent
 
 ### Cursor

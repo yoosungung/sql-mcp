@@ -93,6 +93,8 @@ docker run --rm -p 8080:8080 \
 
 HTTP MCP: `POST http://127.0.0.1:8080/mcp` · 작성 API: `/api` · 헬스: `GET /health`.
 
+원격/k8s Host 헤더는 loopback 기본을 유지한 채 `SQL_MCP_ALLOWED_HOSTS=host1,host2` 또는 `config.toml`의 `allowed_hosts = [...]`로만 추가합니다(port 없으면 listen port 자동 부가).
+
 ## 2. 에이전트에 연결
 
 ### Cursor
