@@ -35,6 +35,7 @@ Release에서 OS에 맞는 `sql-mcp` **바이너리** 또는 **컨테이너 이�
 curl -L -o sql-mcp \
   https://github.com/yoosungung/sql-mcp/releases/download/current/sql-mcp-aarch64-apple-darwin
 # Linux x86_64: sql-mcp-x86_64-unknown-linux-gnu
+# Linux arm64: sql-mcp-aarch64-unknown-linux-gnu
 # Windows x86_64: sql-mcp-x86_64-pc-windows-msvc.exe
 chmod +x sql-mcp
 ```

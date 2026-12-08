@@ -14,6 +14,7 @@ Asset names:
 
 - macOS Apple Silicon: `sql-mcp-aarch64-apple-darwin`
 - Linux x86_64: `sql-mcp-x86_64-unknown-linux-gnu`
+- Linux arm64: `sql-mcp-aarch64-unknown-linux-gnu`
 - Windows x86_64: `sql-mcp-x86_64-pc-windows-msvc.exe`
 
 Download the asset from the Release page, move it to a directory on `PATH` (for example `~/bin/sql-mcp`), and make it executable.

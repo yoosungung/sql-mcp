@@ -1,4 +1,5 @@
-# Rolling GitHub Release `current` after CI on master (linux / windows / macos).
+# Rolling GitHub Release `current` after CI on master
+# (linux x86_64 + arm64 / windows / macos).
 name: CD
 
 on:
@@ -45,6 +46,8 @@ jobs:
         include:
           - os: ubuntu-latest
             artifact: sql-mcp-x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm
+            artifact: sql-mcp-aarch64-unknown-linux-gnu
           - os: windows-latest
             artifact: sql-mcp-x86_64-pc-windows-msvc.exe
           - os: macos-latest

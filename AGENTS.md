@@ -17,7 +17,7 @@ This file provides guidance to AI coding assistants (Claude Code, Codex, Gemini,
 | `<comp>/DESIGN.md` | 컴포넌트 *내부* 설계 + `## Commands` (빌드/실행/테스트) | `server/` (M1+), `semantic/`, `client/`, `semantic-ui/`. 조회 Admin API는 취소. 작성 HTTP `/api`는 D30 |
 | `deploy/SETUP.md` | 배포 런북 | `deploy/` |
 | `.github/workflows/ci.yml` | CI: PR/push `semantic-ui` `npm run build` 후 `cargo test -p sql-mcp --locked` | `.github/workflows/` |
-| `.github/workflows/cd.yml` | CD: master CI 성공 후 UI 빌드 + linux/windows/macos release → GitHub Release `current` | `.github/workflows/` |
+| `.github/workflows/cd.yml` | CD: master CI 성공 후 UI 빌드 + linux(x86_64·arm64)/windows/macos release → GitHub Release `current` | `.github/workflows/` |
 | `deploy/k8s/base/` | Kustomize 베이스 | `deploy/k8s/base/` |
 | `client/AGENTS.md` · `client/ROADMAP.md` | BIRD DW agent 예제·eval (별도 repo 후보). 문서·계획·실행 | `client/` |
 | `server/spec.md` | 시맨틱 SQL 6단계 컴파일·타입별 `meta_*` 상세 | `server/` |
